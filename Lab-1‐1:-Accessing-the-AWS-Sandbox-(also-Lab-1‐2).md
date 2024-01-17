@@ -20,3 +20,12 @@ Submit Screenshot of successful SSH access through powershell
 ![1 1-4](https://github.com/mbraylyan/SYS-360/assets/71139353/9e39c28f-13e7-408d-8e91-069256dac539)
 
 
+***
+
+### Deliverables
+
+Submission: Screenshot of your console showing a key pair was created
+![image](https://github.com/mbraylyan/SYS-360/assets/71139353/dcce755a-15af-492d-9414-b273906ab945)
+
+Submission: Screenshot showing security group created
+![image](https://github.com/mbraylyan/SYS-360/assets/71139353/b82b455d-7a49-48cf-bd9b-d325f1a93f45)
