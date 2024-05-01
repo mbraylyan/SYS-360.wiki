@@ -93,4 +93,12 @@ This section details the creation and configuration of the EC2 instances needed 
 
  * Make sure to update the ``sqlSG`` security group to source from the IP of ``JumpFinal`` <br>
  * Associate the Elastic IP, ``WebElastic``, to the WebFinal instance. Make sure to select the proper instance and private IP.
-    * Perform the same set of actions with ``JumpElastic`` and the JumpFinal instance.
+    * Perform the same set of actions with ``JumpElastic`` and the JumpFinal instance. <br>
+
+### Configs
+* SSH into WebFinal, and run the following commands:
+* ``sudo yum update``
+* ``sudo yum install httpd``
+* ``sudo amazon-linux-extras install -y lamp-mariadb10.2-php7.2 php7.2``
+* ``sudo systemctl start httpd`` & ``sudo systemctl enable httpd``
+
