@@ -5,7 +5,7 @@ This is the deliverable stuff for my final project project in SYS-360: Cloud Adm
 
 ## Part 1
 
-### VPC & Subnets
+### Networking
 
 **Started by creating a new VPC**
    * Navigate to VPC by searching it in AWS Learner's Lab
@@ -46,7 +46,51 @@ This is the deliverable stuff for my final project project in SYS-360: Cloud Adm
 
 **Security Groups**
    * Create new security groups from either the EC2 or VPC dashboards.
-   * Create 3 security groups to the following specifications
+   * Create 3 security groups to the following specifications (make sure to set the VPC properly)
        * "JumpSG" that allows SSH from anywhere
        * "WebSG" that allows HTTP from anywhere
-       * "sqlSG" that allows SSH from anywhere (for now, revisit this step after starting instances and change the source to the IP of the Jump box)
+       * "sqlSG" that allows SSH from anywhere (for now, revisit this step after starting instances and change the source to the IP of the Jump box)<br>
+
+### Instances
+
+This section details the creation and configuration of the EC2 instances needed for this assignment. To begin, move to the EC2 dashboard, and select instances.
+
+**JumpFinal**
+ * Host an instance with the following properties:
+    * Name - JumpFinal
+    * AMI - Amazon Linux 2, t2.micro
+    * Key pair - max-ec2
+    * Network Settings
+        * VPC - MaxFinal
+        * Subnet - PublicFinal
+        * Select existing security group - JumpSG
+            * Advanced Network Configuration
+            * Primary IP - 10.10.1.10 <br>
+
+**WebFinal**
+ * Host an instance with the following properties:
+ * Name - WebFinal
+    * AMI - Amazon Linux 2, t2.micro
+    * Key pair - max-ec2
+    * Network Settings
+        * VPC - MaxFinal
+        * Subnet - PublicFinal
+        * Select existing security group - WebSG
+            * Advanced Network Configuration
+            * Primary IP - 10.10.1.20 <br>
+
+**sqlFinal**
+ * Host an instance with the following properties:
+ * Name - sqlFinal
+    * AMI - Amazon Linux 2, t2.micro
+    * Key pair - max-ec2
+    * Network Settings
+        * VPC - MaxFinal
+        * Subnet - PriateFinal
+        * Select existing security group - sqlSG
+            * Advanced Network Configuration
+            * Primary IP - 10.10.2.10 <br>
+
+ * Make sure to update the ``sqlSG`` security group to source from the IP of ``JumpFinal`` <br>
+ * Associate the Elastic IP, ``WebElastic``, to the WebFinal instance. Make sure to select the proper instance and private IP.
+    * Perform the same set of actions with ``JumpElastic`` and the JumpFinal instance.
