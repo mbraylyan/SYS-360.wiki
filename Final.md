@@ -1,0 +1,52 @@
+# Overview
+
+This is the deliverable stuff for my final project project in SYS-360: Cloud Admin and Deploy. Part 1 involves the creation of a LAMP stack in AWS Learner's Lab, and part 2 involves beefing that stack up with CloudWatch, CouldTrail and TLS for monitoring and other security purposes. Anything not specifically mentioned in the guide was probably left default!
+
+
+## Part 1
+
+### VPC & Subnets
+
+**Started by creating a new VPC**
+   * Navigate to VPC by searching it in AWS Learner's Lab
+   * Hit ``Create VPC``
+   * Name the VPC "MaxFinal"
+   * IPv4 CIDR of ``10.10.0.0/16``<br>
+
+**Next create subnets**
+   * From the VPC dashboard, navigate to "Subnets"
+   * Select ``Create Subnet``
+   * Select the recently created VPC
+   * Name the first subnet "PublicFinal"
+   * Select ``US East (N. Virginia)/us-east-1a`` as the availability zone
+   * Add ``10.10.1.0/24`` into the "IPv4 subnet CIDR block"
+   * Hit ``Create Subnet`` and do the process again, replacing the name for "PrivateFinal", the "IPv4 subnet CIDR block with ``10.10.2.0/24`` and place it in a different availability zone, I picked ``US East (N.Virginia)/us-east-1c``<br>
+
+**Internet Gateway Creation**
+   * From the VPC dashboard, select "internet gateways"
+   * Hit ``Create internet gateway`` and name it ``FinalGateway``
+   * From the Internet Gateway page, right click the newly created gateway and attach it to the "MaxFinal" VPC.<br>
+
+**Route Tables**
+   * From the VPC dashboard select "Route tables"
+   * Create 2 new route tables: ``PrivateFinal`` and ``PublicFinal`` and attach them to the "MaxFinal" VPC
+   * Next, select the respect route tables from the Route tables screen, click on the "Subnet associations" tab in the menu that appears on the bottom of the window, and edit the subnet associations, pairing public to public and private to private.<br>
+
+**Elastic IPs, Enabling Internet and NAT**
+   * From the route table menu, select "PublicFinal", and click on the "Routes" tab that appears in the menu on the bottom of the screen
+   * Click on "Edit routes", and add a new route.
+   * Select ``0.0.0.0/0``, ``Internet Gateway``, and the internet gateway that was created earlier in this guide, and then save changes.
+   * For the Elastic IPs, navigate to the EC2 console, and select "Elastic IPs".
+   * Select ``Allocate Elastic IP address`` and allocate 2 new Elastic IPs. Make sure they are properly tagged as ``WebElastic`` and ``JumpElastic``. Make sure the network border group is set properly.
+   * Finally, for the NAT Gateway, from the VPC dashboard, select "NAT gateways" and create a new gateway.
+   * Name it "FinalNAT", tie it to the "PublicFinal" subnet, and allocate a new Elastic IP to it.
+   * Create the gateway.
+   * Next, navigate to the route table menu, and select the routes table for "PrivateFinal". 
+   * Add a new route with a destination of ``0.0.0.0/0``, and a target of "NAT Gateway", selecting the gateway we just made.<br>
+
+**Security Groups**
+   * Create new security groups from either the EC2 or VPC dashboards.
+   * Create 3 security groups to the following specifications
+       * "JumpSG" that allows SSH from anywhere
+       * "WebSG" that allows HTTP from anywhere
+       * "sqlSG" that allows SSH from anywhere (for now, revisit this step after starting instances and change the source to the IP of the Jump box)
