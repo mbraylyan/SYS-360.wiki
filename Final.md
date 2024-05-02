@@ -48,8 +48,8 @@ This is the deliverable stuff for my final project project in SYS-360: Cloud Adm
    * Create new security groups from either the EC2 or VPC dashboards.
    * Create 3 security groups to the following specifications (make sure to set the VPC properly)
        * "JumpSG" that allows SSH from anywhere
-       * "WebSG" that allows HTTP from anywhere
-       * "sqlSG" that allows SSH from anywhere (for now, revisit this step after starting instances and change the source to the IP of the Jump box)<br>
+       * "WebSG" that allows HTTP from anywhere, and SSH from anywhere
+       * "sqlSG" that allows SSH from anywhere, and TCP/3306 from WebFinal (for now, revisit this step after starting instances and change the source to the IP of the JumpFinal)<br>
 
 ### Instances
 
@@ -96,9 +96,61 @@ This section details the creation and configuration of the EC2 instances needed 
     * Perform the same set of actions with ``JumpElastic`` and the JumpFinal instance. <br>
 
 ### Configs
-* SSH into WebFinal, and run the following commands:
+First, transfer your SSH key onto JumpFinal
+* ``scp -i key.pem key.pem ec2-user@IP-ADDRESS:~/.ssh``
+* Then, SSH into JumpFinal, and update the permissions of the key, ``chmod 600 ~/.ssh/key.pem``
+* Using this key, SSH into sqlFinal <br>
+Next, we'll be configuring the backend on sqlFinal (guide used for the rest of Part 1 - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hosting-wordpress.html)
+* Run the following commands:
+* ``sudo yum update``
+* ``sudo amazon-linux-extras install -y lamp-mariadb10.2-php7.2 php7.2``
+* ``sudo yum install -y mariadb-server``
+* Start and Enable mariadb (``systemctl ... mariadb``
+* ``sudo mysql_secure_installation``
+    * no current root password, press enter
+    * set a new root password and input it twice
+    * remove anonymous users
+    * disallow root login remotely
+    * remove test database
+    * reload privileges table
+* Log into mysql - ``mysql -u root -p`` and enter the password when prompted
+* Make sure to record this information for later
+* Create a user for Wordpress - ``CREATE USER 'wpuser'@'WebFinal-IPAddress' IDENTIFIED BY 'password';
+* Create a database for Wordpress, and grant the requistate privileges to the previously created account
+    * ``CREATE DATABASE wordpress;``
+    * ``GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'WebFinal-IPAddress' IDENTIFIED BY 'password';``
+    * ``FLUSH PRIVILEGES;`` <br>
+Next, SSH onto WebFinal and run the following commands:
 * ``sudo yum update``
 * ``sudo yum install httpd``
 * ``sudo amazon-linux-extras install -y lamp-mariadb10.2-php7.2 php7.2``
-* ``sudo systemctl start httpd`` & ``sudo systemctl enable httpd``
+* ``sudo systemctl start httpd`` & ``sudo systemctl enable httpd``<br>
+* Install WordPress - ``wget https://wordpress.org/latest.tar.gz``
+* Unzip the WordPress download - ''tar -xzvf latest.tar.gz''
+* Create the config file by duplicating the sample. Leave the sample as a backup - ``cp wp-config-sample.php wp-config.php``
+* Edit the config file and fill the necessary information for the name, user, password and host (determined earlier in this process)
+* Use this website to generate authkeys and salts, and paste them into the requisate parts of the config file: https://api.wordpress.org/secret-key/1.1/salt/
+* Copy Wordpress to the webroot directory - ``sudo cp -r wordpress/* /var/www/html/``
+* edit ``/etc/httpd/conf/httpd.conf`` to change ``AllowOverride None`` to ``AllowOverride All``
+``` 
+    Options Indexes FollowSymLinks
+    #
+    # AllowOverride controls what directives may be placed in .htaccess files.
+    # It can be "All", "None", or any combination of the keywords:
+    #   Options FileInfo AuthConfig Limit
+    #
+    AllowOverride None
+```
+* Install php-gd - ``sudo yum install php-gd``
+* Update the ownership of the var/www directory like follows:
+   * ``sudo chown -R apache /var/www``
+   * ``sudo chgrp -R apache /var/www``
+   * ``sudo chmod 2775 /var/www``
+   * ``find /var/www -type d -exec sudo chmod 2775 {} \;``
+   * ``find /var/www -type f -exec sudo chmod 0644 {} \;``
+* Restart httpd
+* Enabled mariadb on launch - ``sudo systemctl enable mariadb``
+* Browse to WebFinal's IP Address via HTTP and complete the setup
+![image](https://github.com/mbraylyan/SYS-360/assets/71139353/9eb50975-1b25-4c15-89b6-c680eabf21e5)
 
+Part 2
