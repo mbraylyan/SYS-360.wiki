@@ -153,4 +153,17 @@ Next, SSH onto WebFinal and run the following commands:
 * Browse to WebFinal's IP Address via HTTP and complete the setup
 ![image](https://github.com/mbraylyan/SYS-360/assets/71139353/9eb50975-1b25-4c15-89b6-c680eabf21e5)
 
-Part 2
+## Part 2
+This section details the setup of CloudWatch and CloudTrail.
+
+### CloudWatch
+* Navigate to EC2, and enable detailed monitoring on sqlFinal and WebFinal by selecting each box, navigating to the actions menu, and enabling detailed monitoring
+* Then, navigate to ``CloudWatch`` > ``All metrics`` and enable alarm recommendations. From there, create 3 alarms from resources available with recommendations, the defaults should generally be fine.
+### CloudTrail
+* Navigate to CouldTrail.
+* Create a new trail named TrailFinal
+* Create a new S3 bucket
+* Disable SSE-KMS
+* Enable Insight Events
+* Create the Trail.
+* Navigate to the S3 Bucket that was just made, and wait a bit for logs to accumulate.
